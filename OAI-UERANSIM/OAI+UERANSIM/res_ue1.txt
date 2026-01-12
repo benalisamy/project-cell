@@ -1,0 +1,81 @@
+Connecting to host 10.244.0.26, port 5201
+[  5] local 12.1.1.100 port 43246 connected to 10.244.0.26 port 5201
+[ ID] Interval           Transfer     Bitrate         Total Datagrams
+[  5]   0.00-1.00   sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]   1.00-2.00   sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]   2.00-3.00   sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]   3.00-4.00   sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]   4.00-5.00   sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]   5.00-6.00   sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]   6.00-7.00   sec  2.39 MBytes  20.0 Mbits/sec  1856  
+[  5]   7.00-8.00   sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]   8.00-9.00   sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]   9.00-10.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  10.00-11.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  11.00-12.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  12.00-13.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  13.00-14.00  sec  2.38 MBytes  20.0 Mbits/sec  1853  
+[  5]  14.00-15.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  15.00-16.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  16.00-17.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  17.00-18.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  18.00-19.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  19.00-20.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  20.00-21.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  21.00-22.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  22.00-23.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  23.00-24.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  24.00-25.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  25.00-26.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  26.00-27.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  27.00-28.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+[  5]  28.00-29.00  sec  2.38 MBytes  20.0 Mbits/sec  1855  
+[  5]  29.00-30.00  sec  2.38 MBytes  20.0 Mbits/sec  1854  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-30.00  sec  71.5 MBytes  20.0 Mbits/sec  0.000 ms  0/55637 (0%)  sender
+[  5]   0.00-30.00  sec  71.5 MBytes  20.0 Mbits/sec  0.223 ms  0/55637 (0%)  receiver
+
+Server output:
+-----------------------------------------------------------
+Server listening on 5201 (test #21)
+-----------------------------------------------------------
+Accepted connection from 10.244.0.5, port 37277
+[  5] local 10.244.0.26 port 5201 connected to 10.244.0.5 port 43246
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-1.00   sec  2.38 MBytes  20.0 Mbits/sec  0.037 ms  0/1853 (0%)  
+[  5]   1.00-2.00   sec  2.38 MBytes  20.0 Mbits/sec  0.023 ms  0/1855 (0%)  
+[  5]   2.00-3.00   sec  2.38 MBytes  20.0 Mbits/sec  0.025 ms  0/1854 (0%)  
+[  5]   3.00-4.00   sec  2.38 MBytes  20.0 Mbits/sec  0.029 ms  0/1855 (0%)  
+[  5]   4.00-5.00   sec  2.38 MBytes  20.0 Mbits/sec  0.038 ms  0/1855 (0%)  
+[  5]   5.00-6.00   sec  2.38 MBytes  20.0 Mbits/sec  0.019 ms  0/1854 (0%)  
+[  5]   6.00-7.00   sec  2.38 MBytes  20.0 Mbits/sec  0.033 ms  0/1855 (0%)  
+[  5]   7.00-8.00   sec  2.38 MBytes  20.0 Mbits/sec  0.031 ms  0/1855 (0%)  
+[  5]   8.00-9.00   sec  2.38 MBytes  20.0 Mbits/sec  0.038 ms  0/1853 (0%)  
+[  5]   9.00-10.00  sec  2.39 MBytes  20.0 Mbits/sec  0.042 ms  0/1856 (0%)  
+[  5]  10.00-11.00  sec  2.38 MBytes  20.0 Mbits/sec  0.024 ms  0/1854 (0%)  
+[  5]  11.00-12.00  sec  2.38 MBytes  20.0 Mbits/sec  0.027 ms  0/1854 (0%)  
+[  5]  12.00-13.00  sec  2.38 MBytes  20.0 Mbits/sec  0.035 ms  0/1855 (0%)  
+[  5]  13.00-14.00  sec  2.38 MBytes  20.0 Mbits/sec  0.024 ms  0/1855 (0%)  
+[  5]  14.00-15.00  sec  2.38 MBytes  20.0 Mbits/sec  0.017 ms  0/1855 (0%)  
+[  5]  15.00-16.00  sec  2.38 MBytes  20.0 Mbits/sec  0.060 ms  0/1853 (0%)  
+[  5]  16.00-17.00  sec  2.39 MBytes  20.0 Mbits/sec  0.031 ms  0/1856 (0%)  
+[  5]  17.00-18.00  sec  2.38 MBytes  20.0 Mbits/sec  0.079 ms  0/1855 (0%)  
+[  5]  18.00-19.00  sec  2.38 MBytes  20.0 Mbits/sec  0.028 ms  0/1854 (0%)  
+[  5]  19.00-20.00  sec  2.38 MBytes  20.0 Mbits/sec  0.148 ms  0/1854 (0%)  
+[  5]  20.00-21.00  sec  2.38 MBytes  20.0 Mbits/sec  0.061 ms  0/1855 (0%)  
+[  5]  21.00-22.00  sec  2.38 MBytes  20.0 Mbits/sec  0.023 ms  0/1855 (0%)  
+[  5]  22.00-23.00  sec  2.38 MBytes  20.0 Mbits/sec  0.033 ms  0/1854 (0%)  
+[  5]  23.00-24.00  sec  2.38 MBytes  20.0 Mbits/sec  0.063 ms  0/1855 (0%)  
+[  5]  24.00-25.00  sec  2.38 MBytes  20.0 Mbits/sec  0.019 ms  0/1854 (0%)  
+[  5]  25.00-26.00  sec  2.38 MBytes  20.0 Mbits/sec  0.135 ms  0/1855 (0%)  
+[  5]  26.00-27.00  sec  2.38 MBytes  20.0 Mbits/sec  0.019 ms  0/1855 (0%)  
+[  5]  27.00-28.00  sec  2.38 MBytes  19.9 Mbits/sec  0.137 ms  0/1850 (0%)  
+[  5]  28.00-29.00  sec  2.39 MBytes  20.1 Mbits/sec  0.032 ms  0/1859 (0%)  
+[  5]  29.00-30.00  sec  2.38 MBytes  20.0 Mbits/sec  0.223 ms  0/1855 (0%)  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Jitter    Lost/Total Datagrams
+[  5]   0.00-30.00  sec  71.5 MBytes  20.0 Mbits/sec  0.223 ms  0/55637 (0%)  receiver
+
+
+iperf Done.
