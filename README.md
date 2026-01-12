@@ -1,101 +1,274 @@
-5G Standalone Core Deployment: OAI + UERANSIM
-This repository provides a comprehensive walkthrough for building a Kubernetes (K8s) cluster and deploying the OpenAirInterface (OAI) 5G Standalone (SA) Core, integrated with UERANSIM and monitoring tools (Prometheus/Grafana).
+# 5G SA on Kubernetes (OAI + UERANSIM) with Monitoring (Prometheus/Grafana)
 
-📊 System Overview
-The platform utilizes OAI 5G Core v2.1.0, implementing 3GPP Release 16 in a cloud-native environment. The architecture consists of 10 primary pods:
+This repository contains a lab-scale deployment of a **5G Standalone (SA)** setup running on **Kubernetes**, based on **OpenAirInterface (OAI) 5G Core v2.1.0**, a simulated **NG-RAN + UE** using **UERANSIM**, and an observability stack using **Prometheus + Grafana**.
 
-MySQL, UDR, and UDM: Store and manage user data, subscription information, and policy configurations.
+The project was built as part of the **Sorbonne University – Master 2 Networks (CELL: Cellular Networks)** course (Academic Year **2025–2026**).
 
-NRF (Network Repository Function): Maintains a registry of network functions and supports service discovery.
+---
 
-AUSF (Authentication Server Function): Enables the AMF to authenticate the User Equipment (UE).
+## Architecture (High Level)
 
-AMF (Access and Mobility Management Function): Main signaling point for UE connections and mobility.
+**Namespace:** `oai`  
+**Core:** OAI 5GC (AMF, SMF, UPF, NRF, AUSF, UDM, UDR, MySQL, …)  
+**RAN/UE:** UERANSIM (gNB + one or more UEs)  
+**Monitoring:** Prometheus + kube-state-metrics + Grafana (namespace `monitoring`)  
+**Networking:** Multus CNI for multi-interface pods (macvlan) when required (notably UPF/data paths).
 
-SMF (Session Management Function): Manages PDU sessions, IP allocation, and session control.
+> You can find the full report in the `/report` folder (if included) and the project diagrams in `/docs` (if included).
 
-UPF (User Plane Function): Routes user traffic between the RAN and external data networks.
+---
 
-🛠️ Tools Setup: Helm, Multus, and Namespace
-Before deploying the core, configure the following tools on a Linux Ubuntu 64-bit K8s cluster:
+## Repository Layout (Suggested)
 
-Helm and Helm Spray
-Install Helm CLI and the helm-spray plugin to manage complex application lifecycles:
+Depending on your current repository, you can align with something like:
 
-Bash
+```text
+.
+├── OAI-UERANSIM/
+│   ├── oai-5g-core/                 # OAI core helm charts
+│   └── ueransim-5g-ran/             # UERANSIM helm charts (gnb + ues)
+├── multus/                          # Multus install + NetworkAttachmentDefinitions (optional)
+├── monitoring/
+│   ├── prometheus/
+│   ├── grafana/
+│   └── kube-state-metrics-configs/
+├── scripts/
+│   └── test_iperf3.sh               # Automated sequential iperf3 tests
+├── docs/
+│   ├── architecture.png
+│   └── dashboards/                  # Grafana JSON dashboards
+└── README.md
+```
 
-helm plugin install https://github.com/ThalesGroup/helm-spray
-Multus CNI
-Mandatory for attaching multiple network interfaces to pods (required for 5G traffic separation):
+If your tree differs, update this section to match the real structure.
 
-Clone: git clone https://github.com/k8snetworkplumbingwg/multus-cni.git.
+---
 
-Apply: kubectl apply -f multus-cni/deployments/multus-daemonset-thick.yml.
+## Prerequisites
 
-Namespace and Repository
-Bash
+- **Ubuntu 64-bit** host (or equivalent Linux)
+- A working **Kubernetes cluster**
+- `kubectl` configured (access to your cluster)
+- **Helm v3**
+- Optional but recommended:
+  - **Multus CNI** (for multiple interfaces / macvlan)
+  - Container runtime: `containerd` or Docker (depending on your cluster)
 
+> This is a lab setup. For production-grade deployments, you would typically add hardened networking, SR-IOV/DPDK, persistent storage strategy, and security controls.
+
+---
+
+## Quick Start
+
+### 1) Create the OAI namespace
+
+```bash
 kubectl create ns oai
-git clone https://github.com/benalisamy/project-cell.git
-🚀 OAI 5G SA Core Deployment
-Navigate to the OAI-UERANSIM/OAI+UERANSIM folder and run:
+```
 
-Bash
+### 2) Install Multus (optional but recommended)
+
+If your UPF setup requires multiple network interfaces (N3/N4/N6 separation), install Multus:
+
+```bash
+git clone https://github.com/k8snetworkplumbingwg/multus-cni.git
+kubectl apply -f multus-cni/deployments/multus-daemonset-thick.yml
+```
+
+Then apply your `NetworkAttachmentDefinition` manifests (if provided in this repo), for example:
+
+```bash
+kubectl apply -f multus/ -n oai
+```
+
+### 3) Deploy OAI 5G Core (Helm)
+
+```bash
+cd OAI-UERANSIM/OAI+UERANSIM
 
 helm dependency update oai-5g-core/oai-5g-basic
 helm install 5gc oai-5g-core/oai-5g-basic/ -n oai
-Verify status: kubectl get pods -n oai.
 
-📡 UERANSIM Deployment
-UERANSIM emulates both the 5G UE and the gNodeB (gNB).
+kubectl get pods -n oai -o wide
+```
 
-Deploying the gNB
-Bash
+Wait until core pods are `Running` (some DB-related pods may take a little longer on first boot).
 
+### 4) Deploy UERANSIM (gNB + UE)
+
+Deploy the gNB:
+
+```bash
 helm install ueransim-gnb ueransim-5g-ran/ueransim-gnb/ -n oai
-Deploying the UE
-Launch a single UE or a batch:
+```
 
-Bash
+Deploy a single UE:
 
-# For a single UE
+```bash
 helm install ueransim-ue1 ueransim-5g-ran/ueransim-ue1/ -n oai
+```
 
-# For multiple UEs (e.g., 10 UEs)
-helm install ueransim-gnb ueransim-5g-ran/ueransim-gnb/ -n oai --set ues.enabled=true --set ues.count=10
-📈 Monitoring Setup
-Observability is provided via Prometheus and Grafana in a dedicated namespace.
+Or deploy multiple UEs (example: 10):
 
-Namespace: kubectl create namespace monitoring.
+```bash
+helm install ueransim-gnb ueransim-5g-ran/ueransim-gnb/ -n oai   --set ues.enabled=true --set ues.count=10
+```
 
-Prometheus Setup:
+> Note: depending on your chart values, AMF reachability and NGAP/SCTP routing must be correct for successful attach.
 
-RBAC: kubectl create -f prometheus/clusterRole.yaml.
+---
 
-Config: kubectl create -f prometheus/config-map.yaml.
+## Validation Checklist
 
-Deploy: kubectl create -f prometheus/prometheus-deployment.yaml.
+### Core pods status
 
-Service: kubectl create -f prometheus/prometheus-service.yaml -n monitoring.
+```bash
+kubectl get pods -n oai
+kubectl get svc -n oai
+```
 
-Kube State Metrics: kubectl apply -f kube-state-metrics-configs/.
+### gNB connects to AMF (NG Setup)
 
-Grafana Setup:
+Check AMF logs:
 
-Deploy: Apply grafana-datasource-config.yaml, deployment.yaml, and service.yaml.
+```bash
+kubectl logs -n oai deploy/<amf-deployment-name> -f
+```
 
-Access: kubectl port-forward -n monitoring <grafana-pod-name> 3000 &.
+You should see NG setup related messages (e.g., NG SETUP REQUEST/RESPONSE).
 
-Dashboard: Import Kubernetes Pods monitoring via Prometheus.json.
+### UE registers and establishes a PDU session
 
-⚡ Traffic Generation using iPerf3
-Use iPerf3 to measure network throughput across the 5G User Plane.
+Check UE logs:
 
-Server: kubectl run iperf3 --image=maitaba/iperf3:latest.
+```bash
+kubectl logs -n oai deploy/<ue-deployment-name> -f
+```
 
-Client Testing: Execute the automated script to initiate UE connections:
+You should see registration success and PDU session establishment (tunnel interface like `uesimtun0` inside the UE pod/container).
 
-Bash
+### Data-plane test (ping)
 
-chmod +x test_iperf3.sh
-./test_iperf3.sh
+Exec inside the UE pod and ping an external host:
+
+```bash
+kubectl exec -n oai -it <ue-pod-name> -- ping -c 5 google.com
+```
+
+---
+
+## Monitoring (Prometheus + Grafana)
+
+### 1) Create monitoring namespace
+
+```bash
+kubectl create namespace monitoring
+```
+
+### 2) Deploy Prometheus
+
+```bash
+kubectl create -f monitoring/prometheus/clusterRole.yaml
+kubectl create -f monitoring/prometheus/config-map.yaml
+kubectl create -f monitoring/prometheus/prometheus-deployment.yaml
+kubectl create -f monitoring/prometheus/prometheus-service.yaml -n monitoring
+```
+
+### 3) Deploy kube-state-metrics
+
+```bash
+kubectl apply -f monitoring/kube-state-metrics-configs/
+```
+
+### 4) Deploy Grafana
+
+```bash
+kubectl create -f monitoring/grafana/grafana-datasource-config.yaml
+kubectl create -f monitoring/grafana/deployment.yaml
+kubectl create -f monitoring/grafana/service.yaml
+```
+
+### 5) Access Grafana
+
+```bash
+kubectl get pods -n monitoring
+kubectl port-forward -n monitoring <grafana-pod-name> 3000 &
+```
+
+Open: `http://localhost:3000`
+
+Import the dashboard JSON (if present), e.g. from:
+
+- `docs/dashboards/Kubernetes Pods monitoring via Prometheus.json`
+
+---
+
+## Traffic Generation (iPerf3)
+
+### Deploy iPerf3 server
+
+```bash
+kubectl run iperf3 --image=maitaba/iperf3:latest
+```
+
+### Run automated UE tests
+
+```bash
+chmod +x scripts/test_iperf3.sh
+./scripts/test_iperf3.sh
+```
+
+The script is designed to run **sequential tests** (UE1 → UE2 → UE3), typically at **50 Mbps UDP** for **10 seconds**, with a **cool-down** period between runs.
+
+---
+
+## Troubleshooting
+
+### Pods are Running but UE cannot attach
+
+- Verify AMF service IP/port referenced in UERANSIM config (NGAP/SCTP)
+- Check that SCTP is allowed/routed correctly in your cluster/network
+- Confirm NRF/DB pods are healthy (AMF/SMF dependencies)
+
+### UPF connectivity issues (no internet from UE)
+
+- Confirm N3/N6 interfaces and routes (Multus/macvlan if used)
+- Verify external NAT/forwarding on the node if required
+- Check UPF logs and SMF PFCP session establishment
+
+### Monitoring shows no metrics
+
+- Confirm Prometheus can reach targets (ServiceMonitor / scrape configs)
+- Check Prometheus targets page (port-forward Prometheus if needed)
+
+---
+
+## Results (Example)
+
+In our lab measurements:
+
+- **RTT** from UE to external host was around **~4 ms average**
+- Sequential **iperf3** runs achieved **50 Mbps** per UE with stable behavior
+- CPU usage spikes correlated with traffic generation, visible in Grafana
+
+> Your exact results depend on node resources, cluster networking, and host load.
+
+---
+
+## Authors
+
+- BENALI Samy
+- MEGHAR Malia
+- SOUICI Anes
+
+---
+
+## References
+
+- 3GPP 5G Core / SBA concepts (Release 15+)
+- OpenAirInterface (OAI) 5G Core
+- UERANSIM
+- Kubernetes, Helm, Multus CNI
+- Prometheus / Grafana
+
+---
